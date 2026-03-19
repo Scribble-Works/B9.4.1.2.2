@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B9 Reactor Stability | Scribble Works</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #727bcf;
+            --success: #06cc91;
+            --accent: #3ea0ad;
+            --error: #f472b6;
+            --space-deep: #020617;
+            --space-glow: #1e1b4b;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at center, var(--space-glow), var(--space-deep));
+            overflow: hidden; position: relative;
+        }
+
+        /* Particles */
+        .stars-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: twinkle var(--duration) infinite ease-in-out; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Wavy Glow Effect */
+        .cosmic-waves-container { position: absolute; bottom: 0; width: 100%; height: 50vh; background: linear-gradient(to bottom, transparent, rgba(114, 123, 207, 0.3)); z-index: 1; }
+        .waves { position: absolute; top: -120px; left: 0; width: 100%; height: 120px; }
+        .parallax > use { animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite; }
+        .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; fill: rgba(114, 123, 207, 0.2); }
+        .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; fill: rgba(62, 160, 173, 0.3); }
+        .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; fill: rgba(114, 123, 207, 0.4); }
+        .parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; fill: rgba(114, 123, 207, 0.6); }
+
+        @keyframes move-forever { 0% { transform: translate3d(-90px,0,0); } 100% { transform: translate3d(85px,0,0); } }
+
+        /* Card Styling */
+        .game-container {
+            position: relative; z-index: 10; width: 90%; max-width: 460px;
+            background: rgba(255, 255, 255, 0.08); padding: 2.5rem; border-radius: 35px;
+            box-shadow: 0 0 30px rgba(114, 123, 207, 0.4); text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(15px); color: white;
+        }
+
+        .grade-tag { background: var(--accent); color: white; padding: 4px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 900; margin-left: 10px; }
+        h1 { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; margin: 0; display: flex; align-items: center; justify-content: center; }
+        
+        .stats-row { display: flex; justify-content: center; gap: 15px; margin: 15px 0; }
+        .pill { background: rgba(255, 255, 255, 0.1); padding: 6px 14px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; color: #cbd5e1; }
+
+        .question-card { background: rgba(0, 0, 0, 0.3); border-radius: 24px; padding: 1.5rem 1rem; margin: 15px 0; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .instruction { color: var(--accent); font-weight: 800; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px; display: block; margin-bottom: 8px; }
+        .data-list { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: 3px; margin: 10px 0; }
+
+        .input-group { display: flex; gap: 10px; margin-top: 1rem; }
+        input[type="text"] {
+            width: 100%; padding: 15px; font-size: 1.1rem; border-radius: 15px; border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05); color: white; text-align: center; outline: none;
+        }
+
+        button {
+            background: var(--primary); color: white; border: none; padding: 18px;
+            font-size: 1.1rem; font-weight: 800; border-radius: 18px; cursor: pointer;
+            width: 100%; box-shadow: 0 6px 0px #4d5494; margin-top: 15px;
+        }
+        img{float: left;}
+        button:active { transform: translateY(4px); box-shadow: none; }
+        #feedback { margin-top: 1rem; font-weight: 800; border-radius: 12px; padding: 10px; display: none; }
+        .correct { background: var(--success); display: block !important; }
+        .wrong { background: var(--error); display: block !important; }
+    </style>
+</head>
+<body>
+
+    <div class="stars-container" id="stars"></div>
+
+    <div class="cosmic-waves-container">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax">
+                <use xlink:href="#gentle-wave" x="48" y="0" />
+                <use xlink:href="#gentle-wave" x="48" y="3" />
+                <use xlink:href="#gentle-wave" x="48" y="5" />
+                <use xlink:href="#gentle-wave" x="48" y="7" />
+            </g>
+        </svg>
+    </div>
+
+    <div class="game-container" id="game-card">
+        <div id="game-ui">
+            <img src="asset/photo_2026-02-10_07-43-14-removebg-preview.png" alt="50" height="50">
+            <h1>REACTOR STABILITY <span class="grade-tag">Basic 9</span></h1>
+            <p>B9.4.1.2.2 Organise and analyse data and interpret the results using the descriptive statistics (i.e. minimum, maximum, measures of central tendency and range) to answer a given question.</p>
+            <div class="stats-row">
+                <div class="pill">STARS: <span id="score" style="color:var(--success)">0</span></div>
+                <div class="pill" id="q-num">CORE 1/10</div>
+            </div>
+
+            <div class="question-card">
+                <span class="instruction">HEAT READINGS (°C)</span>
+                <div id="data-display" class="data-list">-- -- -- -- --</div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="ans-mean" placeholder="Mean">
+                <input type="text" id="ans-range" placeholder="Range">
+            </div>
+            <button onclick="checkAnswer()">STABILIZE CORE</button>
+            <div id="feedback"></div>
+        </div>
+
+        <div id="celebration" style="display:none">
+            <span style="font-size:4rem">⚡</span>
+            <h1>CORE SECURED</h1>
+            <p>Thermal fluctuations have been successfully analyzed.</p>
+            <p>Final Score: <span id="final-score" style="color:var(--success)">0</span> STARS</p>
+            <button onclick="location.reload()">NEW ANALYSIS</button>
+        </div>
+    </div>
+
+    <script>
+        const starBox = document.getElementById('stars');
+        for (let i = 0; i < 80; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+            star.style.width = star.style.height = Math.random() * 3 + 'px';
+            starBox.appendChild(star);
+        }
+
+        let score = 0, qCount = 0, targetMean = 0, targetRange = 0;
+        
+        function generate() {
+            if (qCount >= 10) {
+                document.getElementById('game-ui').style.display = 'none';
+                document.getElementById('final-score').innerText = score;
+                document.getElementById('celebration').style.display = 'block';
+                return;
+            }
+            
+            let nums = [];
+            let sum = 0;
+            for(let i=0; i<4; i++) {
+                let n = Math.floor(Math.random() * 20) + 10;
+                nums.push(n);
+                sum += n;
+            }
+            // Make the 5th number ensure an integer mean
+            let m = Math.floor(Math.random() * 10) + 20;
+            let n5 = (m * 5) - sum;
+            nums.push(n5);
+            
+            document.getElementById('data-display').innerText = nums.join('  ');
+            targetMean = m;
+            targetRange = Math.max(...nums) - Math.min(...nums);
+            
+            document.getElementById('ans-mean').value = '';
+            document.getElementById('ans-range').value = '';
+            document.getElementById('q-num').innerText = `CORE ${qCount + 1}/10`;
+            document.getElementById('feedback').style.display = 'none';
+        }
+
+        function checkAnswer() {
+            const uMean = document.getElementById('ans-mean').value.trim();
+            const uRange = document.getElementById('ans-range').value.trim();
+            const fb = document.getElementById('feedback');
+            
+            if (uMean == targetMean && uRange == targetRange) {
+                score += 10;
+                fb.innerText = "COOLANT FLOWING!"; fb.className = "correct";
+            } else {
+                fb.innerText = "OVERHEAT DETECTED!"; fb.className = "wrong";
+            }
+            
+            qCount++;
+            document.getElementById('score').innerText = score;
+            setTimeout(generate, 1500);
+        }
+
+        generate();
+    </script>
+</body>
+</html>
